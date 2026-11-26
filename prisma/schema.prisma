@@ -1,0 +1,112 @@
+// Prisma Schema for CiteShop AI (PostgreSQL / Supabase / SQLite compatible)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("founder")
+  plan         String   @default("growth") // free | growth | agency
+  apiKey       String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  stores       Store[]
+}
+
+model Store {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String
+  domain            String    @unique
+  platform          String    // shopify | woocommerce
+  currency          String    @default("USD")
+  returnWindowDays  Int       @default(30)
+  freeReturns       Boolean   @default(true)
+  shippingDaysMin   Int       @default(1)
+  shippingDaysMax   Int       @default(3)
+  shippingFlatRate  Float     @default(0)
+  accessTokenMasked String?
+  hasLlmsTxt        Boolean   @default(false)
+  hasUcpManifest    Boolean   @default(false)
+  aiBotsAllowed     Boolean   @default(true)
+  avgGeoScore       Int       @default(0)
+  llmsTxtContent    String?
+  ucpJsonContent    String?
+  lastScannedAt     DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  products          Product[]
+  syncLogs          SyncLog[]
+}
+
+model Product {
+  id                String         @id @default(cuid())
+  storeId           String
+  store             Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  externalId        String
+  title             String
+  handle            String
+  description       String
+  price             Float
+  compareAtPrice    Float?
+  currency          String         @default("USD")
+  category          String
+  vendor            String
+  sku               String
+  gtin              String?
+  imageUrl          String?
+  inStock           Boolean        @default(true)
+  inventoryQuantity Int            @default(25)
+  rating            Float          @default(4.8)
+  reviewCount       Int            @default(42)
+  rawAttributes     Json
+  hasJsonLd         Boolean        @default(false)
+  hasReturnSchema   Boolean        @default(false)
+  hasShippingSchema Boolean        @default(false)
+  hasFaqSchema      Boolean        @default(false)
+  geoScoreBefore    Int            @default(0)
+  geoScoreCurrent   Int            @default(0)
+  status            String         @default("unoptimized") // unoptimized | optimized | synced
+  updatedAt         DateTime       @updatedAt
+  optimizations     Optimization[]
+}
+
+model Optimization {
+  id                      String   @id @default(cuid())
+  productId               String
+  product                 Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  extractedSpecs          Json
+  generatedFaqs           Json
+  targetBuyerPrompts      Json
+  enrichedDescription     String
+  comparisonHighlights    Json
+  jsonLdSchema            Json
+  shopifyGraphqlPayload   Json
+  woocommerceRestPayload  Json
+  llmsTxtSnippet          String
+  promptSimulations       Json
+  scoreBefore             Int
+  scoreAfter              Int
+  aiModelUsed             String
+  durationMs              Int
+  createdAt               DateTime @default(now())
+}
+
+model SyncLog {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  action    String
+  target    String
+  status    String   // success | warning | error
+  details   String
+  timestamp DateTime @default(now())
+}
