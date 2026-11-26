@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CiteShop AI — Agentic Commerce & GEO Platform for Shopify & WooCommerce",
+  title: "CiteShop — Structured Catalog & Search Readiness for Shopify and WooCommerce",
   description:
-    "Yoast SEO for AI Shopping Agents. Audit, enrich, simulate, and sync structured JSON-LD Schema, Shopify Metafields, WooCommerce Attributes, /llms.txt, and UCP feeds for ChatGPT Shopping, Google Gemini, and Perplexity.",
+    "Audit, structure, and publish Product JSON-LD, MerchantReturnPolicy, Shopify Metafields, WooCommerce attributes, and /llms.txt feeds.",
 };
 
 export default function RootLayout({
@@ -13,8 +13,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#07090E] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-[#F7F6F2] text-[#161615] antialiased selection:bg-[#166534]/15 selection:text-[#166534]">
         {children}
       </body>
     </html>
